@@ -1,0 +1,1 @@
+{ "description": "Throws the base Exception type.", "expected": [ { "ruleId": "CA2201", "line": 11 } ], "exampleFix": "            throw new ArgumentOutOfRangeException(nameof(amount), \"Amount must be positive\");" }

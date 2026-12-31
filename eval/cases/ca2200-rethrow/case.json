@@ -1,0 +1,1 @@
+{ "description": "throw ex; resets the stack trace.", "expected": [ { "ruleId": "CA2200", "line": 16 } ], "exampleFix": "            throw;" }

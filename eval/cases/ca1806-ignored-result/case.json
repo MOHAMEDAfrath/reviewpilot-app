@@ -1,0 +1,1 @@
+{ "description": "string.Trim() result is thrown away.", "expected": [ { "ruleId": "CA1806", "line": 7 } ], "exampleFix": "    name = name.Trim();" }

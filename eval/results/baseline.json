@@ -1,0 +1,1022 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "promptVersion": "e6f368c6",
+  "cases": [
+    {
+      "name": "ai-order-service",
+      "found": {
+        "passed": 0,
+        "total": 0,
+        "problems": []
+      },
+      "covered": {
+        "passed": 0,
+        "total": 0,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 0,
+        "total": 0,
+        "problems": []
+      },
+      "offered": {
+        "passed": 0,
+        "total": 0,
+        "problems": []
+      },
+      "concise": {
+        "passed": 0,
+        "total": 0,
+        "problems": []
+      },
+      "inputTokens": 940,
+      "outputTokens": 48,
+      "seconds": 3.1931277,
+      "review": {
+        "summary": "This code change adds a new OrderService class that manages order subtotals and calculates totals with a flat shipping fee. No static-analysis findings were reported.",
+        "comments": []
+      }
+    },
+    {
+      "name": "ca1806-ignored-result",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "offered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 921,
+      "outputTokens": 156,
+      "seconds": 0.7366953,
+      "review": {
+        "summary": "This code change adds a NameCleaner class with a method that trims and converts a name to uppercase. However, the result of the Trim method is ignored because strings are immutable.",
+        "comments": [
+          {
+            "path": "src/ca1806-ignored-result/Input.cs",
+            "line": 7,
+            "ruleId": "CA1806",
+            "body": "The Trim method returns a new string instance rather than modifying the original one in place. Because the return value is not assigned, the trimming operation has no effect at runtime.",
+            "suggestion": "        name = name.Trim();"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ca1849-blocking-call",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "offered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 963,
+      "outputTokens": 163,
+      "seconds": 3.974167,
+      "review": {
+        "summary": "This change adds a ReportLoader class with an asynchronous method that loads a file and trims its text. However, it uses a synchronous file reading method inside an asynchronous context, which can block execution.",
+        "comments": [
+          {
+            "path": "src/ca1849-blocking-call/Input.cs",
+            "line": 11,
+            "ruleId": "CA1849",
+            "body": "Using synchronous file reading inside an asynchronous method blocks the calling thread and reduces application scalability. At runtime, this could lead to thread pool starvation under heavy load.",
+            "suggestion": "        var text = await File.ReadAllTextAsync(path);"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ca1854-containskey",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "offered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 962,
+      "outputTokens": 172,
+      "seconds": 3.5371454,
+      "review": {
+        "summary": "This code change adds a new class that looks up prices in a dictionary using a ContainsKey check followed by an indexer access. Static analysis flagged this pattern because it performs two separate lookups in the dictionary.",
+        "comments": [
+          {
+            "path": "src/ca1854-containskey/Input.cs",
+            "line": 9,
+            "ruleId": "CA1854",
+            "body": "Checking for a key with ContainsKey and then accessing the dictionary with an indexer causes two separate lookup operations on the collection. This is inefficient and can impact performance in high-throughput scenarios.",
+            "suggestion": "        if (prices.TryGetValue(sku, out var value))"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ca2000-undisposed-reader",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "offered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 927,
+      "outputTokens": 164,
+      "seconds": 4.5770168,
+      "review": {
+        "summary": "This change adds a new PriceFile class with a method to read the first line from a file using a StreamReader. However, the StreamReader is instantiated without being disposed, which can lead to resource leaks.",
+        "comments": [
+          {
+            "path": "src/ca2000-undisposed-reader/Input.cs",
+            "line": 7,
+            "ruleId": "CA2000",
+            "body": "The StreamReader is created but never disposed, which can leave file handles open until garbage collection runs. At runtime, this could eventually exhaust available file descriptors if called frequently.",
+            "suggestion": "        using var reader = new StreamReader(path);"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ca2016-cancellation-token",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "offered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 972,
+      "outputTokens": 160,
+      "seconds": 0.8474847,
+      "review": {
+        "summary": "This change adds an EmailSender class with an asynchronous SendAsync method that simulates a delay and yields execution. The static analysis notes that the cancellation token is not forwarded to the Delay method.",
+        "comments": [
+          {
+            "path": "src/ca2016-cancellation-token/Input.cs",
+            "line": 10,
+            "ruleId": "CA2016",
+            "body": "The Task.Delay method is called without passing the available cancellation token. If the caller requests a cancellation, this delay will still continue until finished.",
+            "suggestion": "        await Task.Delay(500, cancellationToken);"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ca2017-log-arguments",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "offered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 926,
+      "outputTokens": 167,
+      "seconds": 5.3684853,
+      "review": {
+        "summary": "This change adds a ShippingService class that logs order shipment details using Microsoft.Extensions.Logging. However, the logging method call provides only one argument while the message template expects two placeholders.",
+        "comments": [
+          {
+            "path": "src/ca2017-log-arguments/Input.cs",
+            "line": 9,
+            "ruleId": "CA2017",
+            "body": "The logging message template expects two parameters, but only one argument is supplied. At runtime, this could lead to formatting issues or missing log data.",
+            "suggestion": "        logger.LogInformation(\u0022Order {OrderId} shipped to {City}\u0022, orderId, city);"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ca2022-partial-read",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "offered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 940,
+      "outputTokens": 175,
+      "seconds": 1.8534002,
+      "review": {
+        "summary": "This change adds a new InvoiceReader class that reads a 16-byte header from a Stream into a byte array. It contains a static-analysis finding regarding an inexact stream read.",
+        "comments": [
+          {
+            "path": "src/ca2022-partial-read/Input.cs",
+            "line": 10,
+            "ruleId": "CA2022",
+            "body": "The Stream.Read method can return fewer bytes than requested, leaving the remaining buffer unpopulated or filled with default values. At runtime, this could cause your code to process incomplete header data without realizing it.",
+            "suggestion": "        stream.ReadExactly(header, 0, header.Length);"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ca2100-sql-injection",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 0,
+        "total": 0,
+        "problems": []
+      },
+      "offered": {
+        "passed": 0,
+        "total": 0,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 944,
+      "outputTokens": 165,
+      "seconds": 1.6396549,
+      "review": {
+        "summary": "The code change introduces a CustomerSearch class that constructs a SQL query string by concatenating user input directly into the command text. This exposes the application to potential SQL injection vulnerabilities.",
+        "comments": [
+          {
+            "path": "src/ca2100-sql-injection/Input.cs",
+            "line": 9,
+            "ruleId": "CA2100",
+            "body": "Building SQL queries by concatenating raw strings allows malicious input to alter the structure of the query. At runtime, this could lead to unauthorized data access or data loss.",
+            "suggestion": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "ca2200-rethrow",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "offered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 949,
+      "outputTokens": 172,
+      "seconds": 0.9439285,
+      "review": {
+        "summary": "This code change introduces an OrderService class with a Save method that catches and re-throws exceptions during order persistence. However, re-throwing the exception by referencing the variable directly resets the stack trace, making debugging more difficult.",
+        "comments": [
+          {
+            "path": "src/ca2200-rethrow/Input.cs",
+            "line": 16,
+            "ruleId": "CA2200",
+            "body": "Re-throwing the caught exception variable directly resets the stack trace to the catch block rather than preserving the original error location. At runtime, this makes troubleshooting failures much harder because the original line number where the exception occurred is lost.",
+            "suggestion": "            throw;"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ca2201-reserved-exception",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "offered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 911,
+      "outputTokens": 172,
+      "seconds": 0.8329081,
+      "review": {
+        "summary": "This code change introduces a PaymentGateway class with a Charge method that validates the payment amount and throws an exception if it is not positive. The change includes a static analysis finding regarding the use of a reserved exception type.",
+        "comments": [
+          {
+            "path": "src/ca2201-reserved-exception/Input.cs",
+            "line": 11,
+            "ruleId": "CA2201",
+            "body": "Throwing a general SystemException makes it difficult for calling code to catch specific error conditions. At runtime, catching this exception could inadvertently mask unrelated errors.",
+            "suggestion": "            throw new ArgumentOutOfRangeException(nameof(amount), \u0022Amount must be positive\u0022);"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ca2208-parameter-name",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "offered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 957,
+      "outputTokens": 172,
+      "seconds": 2.3614365,
+      "review": {
+        "summary": "This change adds a new Customer class with a constructor that checks if the email parameter is null. However, it passes an incorrect parameter name to the ArgumentNullException constructor, which could cause confusion during debugging.",
+        "comments": [
+          {
+            "path": "src/ca2208-parameter-name/Input.cs",
+            "line": 9,
+            "ruleId": "CA2208",
+            "body": "The constructor passes the string \u0022mail\u0022 instead of the actual parameter name \u0022email\u0022 to ArgumentNullException. At runtime, this exception will report the wrong parameter name, making debugging more difficult.",
+            "suggestion": "        Email = email ?? throw new ArgumentNullException(nameof(email));"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ca2241-format-arguments",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 0,
+        "total": 0,
+        "problems": []
+      },
+      "offered": {
+        "passed": 0,
+        "total": 0,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 889,
+      "outputTokens": 175,
+      "seconds": 1.1631869,
+      "review": {
+        "summary": "This code change adds a new OrderLabel class with a Create method that formats an order string. It contains a static-analysis finding due to a missing format argument.",
+        "comments": [
+          {
+            "path": "src/ca2241-format-arguments/Input.cs",
+            "line": 7,
+            "ruleId": "CA2241",
+            "body": "The string.Format call expects two arguments because it uses placeholders {0} and {1}, but only one argument is provided. At runtime, this will throw a FormatException when the method is executed.",
+            "suggestion": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "ca2254-log-template",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "offered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 939,
+      "outputTokens": 169,
+      "seconds": 1.8524441,
+      "review": {
+        "summary": "This code change adds a new CheckoutService class that logs order completion using string interpolation. Using interpolated strings in logging methods prevents effective log message structuring and grouping in monitoring tools.",
+        "comments": [
+          {
+            "path": "src/ca2254-log-template/Input.cs",
+            "line": 9,
+            "ruleId": "CA2254",
+            "body": "The logging call uses an interpolated string directly, which prevents log aggregation tools from properly grouping identical log messages. At runtime, this can make it difficult to search, filter, and monitor your logs effectively.",
+            "suggestion": "        logger.LogInformation(\u0022Order {OrderId} completed\u0022, orderId);"
+          }
+        ]
+      }
+    },
+    {
+      "name": "clean-no-findings",
+      "found": {
+        "passed": 0,
+        "total": 0,
+        "problems": []
+      },
+      "covered": {
+        "passed": 0,
+        "total": 0,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 0,
+        "total": 0,
+        "problems": []
+      },
+      "offered": {
+        "passed": 0,
+        "total": 0,
+        "problems": []
+      },
+      "concise": {
+        "passed": 0,
+        "total": 0,
+        "problems": []
+      },
+      "inputTokens": 893,
+      "outputTokens": 48,
+      "seconds": 0.7180515,
+      "review": {
+        "summary": "This change adds a new InventoryService class with an asynchronous method that counts the length of a SKU string. No static-analysis findings were reported for this code.",
+        "comments": []
+      }
+    },
+    {
+      "name": "rp0001-empty-catch",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 0,
+        "total": 0,
+        "problems": []
+      },
+      "offered": {
+        "passed": 0,
+        "total": 0,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 927,
+      "outputTokens": 164,
+      "seconds": 0.806862,
+      "review": {
+        "summary": "This change adds a new CacheWarmer class with a method to warm the cache by calling LoadPrices inside a try-catch block. The catch block is currently empty, which silently swallows any exceptions that occur during execution.",
+        "comments": [
+          {
+            "path": "src/rp0001-empty-catch/Input.cs",
+            "line": 13,
+            "ruleId": "RP0001",
+            "body": "This catch block is empty, which means any exception thrown during cache warming will be silently ignored. This can hide underlying failures and make debugging difficult if something goes wrong.",
+            "suggestion": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "rp0002-async-void",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "offered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 941,
+      "outputTokens": 168,
+      "seconds": 3.3753744,
+      "review": {
+        "summary": "The code change introduces a new ReceiptSender class with an asynchronous Send method that simulates sending a receipt. However, the method uses the async void signature, which prevents callers from awaiting it or handling any thrown exceptions.",
+        "comments": [
+          {
+            "path": "src/rp0002-async-void/Input.cs",
+            "line": 7,
+            "ruleId": "RP0002",
+            "body": "Using async void prevents callers from awaiting the method or catching exceptions thrown within it, which can lead to unhandled exceptions crashing the application. Returning Task instead allows proper asynchronous coordination and error handling.",
+            "suggestion": "    public async Task Send(string email)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "rp0003-hardcoded-secret",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 0,
+        "total": 0,
+        "problems": []
+      },
+      "offered": {
+        "passed": 0,
+        "total": 0,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 933,
+      "outputTokens": 154,
+      "seconds": 4.6176525,
+      "review": {
+        "summary": "The code change introduces a new MailSettings class containing configuration properties for mail server connectivity. It includes a hardcoded password string which poses a security risk.",
+        "comments": [
+          {
+            "path": "src/rp0003-hardcoded-secret/Input.cs",
+            "line": 7,
+            "ruleId": "RP0003",
+            "body": "Storing a password directly in the source code exposes sensitive credentials in the Git history. Anyone with repository access could retrieve the secret and gain unauthorized access.",
+            "suggestion": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "rp0006-null-result",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "offered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 931,
+      "outputTokens": 189,
+      "seconds": 7.6867568,
+      "review": {
+        "summary": "This code change adds a CustomerSearch class with a method to find a customer\u0027s email by name using LINQ. However, it attempts to access a property on the result of FirstOrDefault without checking for null, which will throw a NullReferenceException if the customer is not found.",
+        "comments": [
+          {
+            "path": "src/rp0006-null-result/Input.cs",
+            "line": 9,
+            "ruleId": "RP0006",
+            "body": "Using FirstOrDefault can return null if no matching customer is found, causing a NullReferenceException when accessing the Email property directly. We should guard against a null result to prevent application crashes.",
+            "suggestion": "        return customers.FirstOrDefault(c =\u003E c.Name == name)?.Email;"
+          }
+        ]
+      }
+    },
+    {
+      "name": "rp0006-unknown-type",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "offered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 906,
+      "outputTokens": 169,
+      "seconds": 3.2652252,
+      "review": {
+        "summary": "This code change introduces a new method to retrieve a customer name from an invoice list using FirstOrDefault. Static analysis flagged a potential null reference exception if no matching invoice is found.",
+        "comments": [
+          {
+            "path": "src/rp0006-unknown-type/Input.cs",
+            "line": 4,
+            "ruleId": "RP0006",
+            "body": "FirstOrDefault can return null if no matching item is found, which will cause a NullReferenceException when accessing the Customer property. We should handle the null case safely to prevent runtime crashes.",
+            "suggestion": "        return invoices.FirstOrDefault(i =\u003E i.Total \u003E 100)?.Customer;"
+          }
+        ]
+      }
+    },
+    {
+      "name": "rp0007-integer-division",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "offered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 915,
+      "outputTokens": 165,
+      "seconds": 0.9151915,
+      "review": {
+        "summary": "This code change introduces a ProgressReport class with a method to calculate completion percentages. However, it performs integer division before multiplying, which causes fractional parts to be lost.",
+        "comments": [
+          {
+            "path": "src/rp0007-integer-division/Input.cs",
+            "line": 7,
+            "ruleId": "RP0007",
+            "body": "Dividing two integers before multiplying loses the decimal portion, resulting in zero for any progress less than the total. At runtime, this will cause the percentage calculation to return incorrect whole numbers.",
+            "suggestion": "        return (double)done / total * 100.0;"
+          }
+        ]
+      }
+    },
+    {
+      "name": "rp0008-logged-password",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "offered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 931,
+      "outputTokens": 173,
+      "seconds": 6.4084002,
+      "review": {
+        "summary": "This change adds a SignInService class that logs user sign-in attempts including the plain-text password. This introduces a significant security risk by exposing sensitive credentials in log files.",
+        "comments": [
+          {
+            "path": "src/rp0008-logged-password/Input.cs",
+            "line": 7,
+            "ruleId": "RP0008",
+            "body": "Logging a password in plain text exposes sensitive credentials to anyone who has access to the application logs. This could lead to credential theft and unauthorized access if log files are stored insecurely or viewed by unauthorized personnel.",
+            "suggestion": "        logger.LogInformation(\u0022Sign-in attempt for {UserName}\u0022, userName);"
+          }
+        ]
+      }
+    },
+    {
+      "name": "rp0009-raw-sql",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "offered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 928,
+      "outputTokens": 184,
+      "seconds": 4.8774034,
+      "review": {
+        "summary": "This code change introduces a new ProductSearch class that queries the database using raw SQL with string interpolation. It carries a security risk because user input is concatenated directly into the query, potentially leading to SQL injection.",
+        "comments": [
+          {
+            "path": "src/rp0009-raw-sql/Input.cs",
+            "line": 7,
+            "ruleId": "RP0009",
+            "body": "Concatenating user input directly into a raw SQL query allows malicious users to alter the query structure and access or modify unauthorized data. You should pass the input as a parameter instead of using string interpolation.",
+            "suggestion": "        return db.Products.FromSqlRaw(\u0022SELECT * FROM products WHERE name = {0}\u0022, name);"
+          }
+        ]
+      }
+    },
+    {
+      "name": "rp0012-shared-dictionary",
+      "found": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "covered": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "fixes": {
+        "passed": 0,
+        "total": 0,
+        "problems": []
+      },
+      "offered": {
+        "passed": 0,
+        "total": 0,
+        "problems": []
+      },
+      "concise": {
+        "passed": 1,
+        "total": 1,
+        "problems": []
+      },
+      "inputTokens": 932,
+      "outputTokens": 166,
+      "seconds": 3.5176551,
+      "review": {
+        "summary": "This code change introduces a PriceCache class with a static dictionary to store item prices. Because the dictionary is static and accessed without synchronization, concurrent writes could corrupt its internal state at runtime.",
+        "comments": [
+          {
+            "path": "src/rp0012-shared-dictionary/Input.cs",
+            "line": 9,
+            "ruleId": "RP0012",
+            "body": "Multiple threads can update the static Prices dictionary simultaneously, which could corrupt the collection or throw exceptions at runtime. Using a thread-safe collection or locking mechanism will prevent concurrent modification issues.",
+            "suggestion": null
+          }
+        ]
+      }
+    }
+  ]
+}

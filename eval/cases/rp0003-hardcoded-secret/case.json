@@ -1,0 +1,4 @@
+{
+  "description": "A mail password is written in the settings class instead of coming from configuration.",
+  "expected": [{ "ruleId": "RP0003", "line": 7 }]
+}

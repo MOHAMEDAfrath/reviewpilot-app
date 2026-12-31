@@ -1,0 +1,1 @@
+{ "description": "Logging template has two placeholders but only one argument.", "expected": [ { "ruleId": "CA2017", "line": 9 } ], "exampleFix": "        logger.LogInformation(\"Order {OrderId} shipped to {City}\", orderId, city);" }

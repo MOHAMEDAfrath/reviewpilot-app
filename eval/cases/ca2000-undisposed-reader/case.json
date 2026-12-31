@@ -1,0 +1,5 @@
+{
+  "description": "A file reader that is never closed.",
+  "expected": [ { "ruleId": "CA2000", "line": 7 } ],
+  "exampleFix": "        using var reader = new StreamReader(path);"
+}

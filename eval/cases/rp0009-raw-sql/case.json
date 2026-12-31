@@ -1,0 +1,5 @@
+{
+  "description": "An Entity Framework query built from text.",
+  "expected": [ { "ruleId": "RP0009", "line": 7 } ],
+  "exampleFix": "        return db.Products.FromSqlInterpolated($\"SELECT * FROM products WHERE name = {name}\");"
+}

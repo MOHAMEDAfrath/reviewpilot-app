@@ -1,0 +1,230 @@
+/* The login page. Its sections use the full width; --edge lines the contents up with the top bar. */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  align-items: center;
+  gap: 4rem;
+  padding: 4.5rem var(--edge) 5.5rem;
+  color: #fff;
+  background: var(--ink);
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(2.35rem, 4.6vw, 3.6rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.hero .lead {
+  max-width: 29rem;
+  margin: 1.4rem 0 0;
+  color: #b4b8bf;
+  font-size: 1.1875rem;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-top: 2.25rem;
+}
+
+.hero .small {
+  margin: 1.1rem 0 0;
+  color: #949aa3;
+  font-size: 0.875rem;
+}
+
+/* The example review. */
+.example {
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink);
+  background: #fff;
+  border-radius: 12px;
+}
+
+.example figcaption {
+  padding: 0.8rem 1.1rem;
+  color: var(--muted);
+  font: 0.8125rem/1.5 var(--mono);
+  background: var(--page);
+  border-bottom: 1px solid var(--line);
+}
+
+.example pre {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font: 0.8125rem/1.85 var(--mono);
+  white-space: normal; /* the line breaks in the source are not part of the code */
+}
+
+.example pre span {
+  white-space: pre;
+}
+
+.example-code {
+  padding: 0.5rem 0;
+  overflow-x: auto;
+}
+
+.example-code i {
+  display: inline-block;
+  width: 3.2rem;
+  padding-right: 1rem;
+  color: #767b83;
+  font-style: normal;
+  text-align: right;
+}
+
+.example-code .problem {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 var(--accent);
+}
+
+.example-comment {
+  margin: 0.35rem 1.1rem 1.1rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.example-author {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem 0;
+  font-size: 0.9375rem;
+}
+
+.example-author b {
+  font-weight: 600;
+}
+
+.example-author code {
+  margin-left: auto;
+  padding: 0.1rem 0.5rem;
+  color: var(--accent-ink);
+  font: 0.75rem/1.6 var(--mono);
+  background: var(--accent-soft);
+  border-radius: 5px;
+}
+
+.example-avatar {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  color: #fff;
+  background: var(--ink);
+  border-radius: 6px;
+}
+
+.example-avatar .logo {
+  height: 0.85rem;
+}
+
+.example-comment p {
+  margin: 0;
+  padding: 0.55rem 1rem 0.9rem;
+  font-size: 0.9375rem;
+}
+
+.example-fix span {
+  padding: 0.2rem 1rem;
+}
+
+.example-fix .removed {
+  background: #ffebe9;
+}
+
+.example-fix .added {
+  background: #e2f6ea;
+}
+
+/* How it works. */
+.how {
+  padding: 4rem var(--edge) 5rem;
+}
+
+.how h2 {
+  margin: 0;
+  font-weight: 600;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.5rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  padding-top: 1.1rem;
+  border-top: 2px solid var(--ink);
+}
+
+.steps h3 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.steps p {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+}
+
+.proof {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem 4rem;
+  margin-top: 3.5rem;
+  padding: 1.75rem 2rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.proof p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.proof p:first-child {
+  flex: 1 1 18rem;
+}
+
+.proof b,
+.proof strong {
+  display: block;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.proof strong {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+@media (max-width: 56rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.75rem;
+    padding-top: 3rem;
+    padding-bottom: 3.5rem;
+  }
+
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+}

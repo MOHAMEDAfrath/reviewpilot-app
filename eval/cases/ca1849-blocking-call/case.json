@@ -1,0 +1,1 @@
+{ "description": "File.ReadAllText blocks inside an async method.", "expected": [ { "ruleId": "CA1849", "line": 11 } ], "exampleFix": "        var text = await File.ReadAllTextAsync(path);" }

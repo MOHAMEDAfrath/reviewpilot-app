@@ -1,0 +1,4 @@
+{
+  "description": "A SQL query built from user input.",
+  "expected": [ { "ruleId": "CA2100", "line": 9 } ]
+}

@@ -1,0 +1,4 @@
+{
+  "description": "A format string with a missing value.",
+  "expected": [ { "ruleId": "CA2241", "line": 7 } ]
+}

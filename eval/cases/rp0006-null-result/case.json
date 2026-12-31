@@ -1,0 +1,5 @@
+{
+  "description": "The first match is used at once, although there may be none.",
+  "expected": [ { "ruleId": "RP0006", "line": 9 } ],
+  "exampleFix": "        return customers.FirstOrDefault(c => c.Name == name)?.Email;"
+}

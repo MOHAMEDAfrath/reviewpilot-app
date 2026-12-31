@@ -1,0 +1,1 @@
+{ "description": "ArgumentNullException names a parameter that does not exist.", "expected": [ { "ruleId": "CA2208", "line": 9 } ], "exampleFix": "        Email = email ?? throw new ArgumentNullException(nameof(email));" }

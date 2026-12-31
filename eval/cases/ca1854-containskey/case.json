@@ -1,0 +1,1 @@
+{ "description": "ContainsKey followed by the indexer: two lookups for one key.", "expected": [ { "ruleId": "CA1854", "line": 9 } ], "exampleFix": "        if (prices.TryGetValue(sku, out var price))" }

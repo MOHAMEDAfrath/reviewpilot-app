@@ -1,0 +1,5 @@
+{
+  "description": "From a real pull request that got no fix: untidy code, and Invoice is in another file.",
+  "expected": [ { "ruleId": "RP0006", "line": 4 } ],
+  "exampleFix": "        return invoices.FirstOrDefault(i => i.Total > 100)?.Customer;"
+}

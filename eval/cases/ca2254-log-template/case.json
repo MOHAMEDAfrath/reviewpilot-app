@@ -1,0 +1,1 @@
+{ "description": "An interpolated string as a logging template.", "expected": [ { "ruleId": "CA2254", "line": 9 } ], "exampleFix": "        logger.LogInformation(\"Order {OrderId} completed\", orderId);" }

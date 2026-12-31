@@ -1,0 +1,4 @@
+{
+  "description": "A static dictionary that several requests can change at the same time.",
+  "expected": [ { "ruleId": "RP0012", "line": 9 } ]
+}

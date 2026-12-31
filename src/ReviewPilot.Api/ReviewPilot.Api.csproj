@@ -1,0 +1,43 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <!-- Our Roslyn analyzers run inside the app (CompilationWithAnalyzers), not inside
+         the C# compiler, so the rules for shipping compiler analyzers do not apply. -->
+    <NoWarn>$(NoWarn);RS1036;RS1041;RS2008</NoWarn>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>71256305-c7b0-4c27-badb-9ff74c9ef868</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="EFCore.NamingConventions" Version="10.0.1" />
+    <!-- Keeps the keys that protect the sign-in cookie in the database. Same version as EF Core Design. -->
+    <PackageReference Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.13.0" />
+    <!-- Only for EF Core Design (migrations): keeps its Roslyn on the same version as ours. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.13.0" PrivateAssets="all" />
+    <!-- Download only: IncludeAssets="none" stops these analyzers running on ReviewPilot's
+         own build. We load the DLLs ourselves to review pull requests (see below). -->
+    <PackageReference Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="11.0.101" IncludeAssets="none" PrivateAssets="all" GeneratePathProperty="true" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" Version="5.13.0" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.AI" Version="11.1.0" />
+    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="11.1.0" />
+    <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.25.0" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+    <PackageReference Include="Octokit" Version="14.0.0" />
+    <PackageReference Include="Polly" Version="8.9.1" />
+  </ItemGroup>
+
+  <!-- Copy the C# analyzer DLLs to "analyzers/" in the build and publish output,
+       so NetAnalyzerRules can load them on servers without the .NET SDK. -->
+  <ItemGroup>
+    <None Include="$(PkgMicrosoft_CodeAnalysis_NetAnalyzers)\analyzers\dotnet\cs\*.dll" Link="analyzers\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+</Project>

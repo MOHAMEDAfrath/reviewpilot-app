@@ -1,0 +1,5 @@
+{
+  "description": "Ignores how many bytes were really read.",
+  "expected": [ { "ruleId": "CA2022", "line": 10 } ],
+  "exampleFix": "        stream.ReadExactly(header, 0, header.Length);"
+}

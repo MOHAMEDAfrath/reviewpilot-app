@@ -1,0 +1,5 @@
+{
+  "description": "A password is written to the log.",
+  "expected": [ { "ruleId": "RP0008", "line": 7 } ],
+  "exampleFix": "        logger.LogInformation(\"Sign-in attempt for {UserName}\", userName);"
+}

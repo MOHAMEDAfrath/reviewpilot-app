@@ -1,0 +1,19 @@
+# Files Docker must not copy into the image (works like .gitignore).
+
+# Local build output: its Windows paths break the Linux build
+**/bin/
+**/obj/
+
+# Secrets
+**/.env
+**/.env.*
+**/*.pem
+
+# Not part of the API
+.git/
+.vs/
+.vscode/
+**/node_modules/
+dashboard/
+eval/
+tests/

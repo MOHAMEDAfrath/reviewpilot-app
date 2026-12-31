@@ -1,0 +1,4 @@
+{
+  "description": "Hides a missing order and uses a magic number: design problems no rule covers, so there must be no comments.",
+  "expected": []
+}

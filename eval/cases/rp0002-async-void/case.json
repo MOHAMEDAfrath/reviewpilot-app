@@ -1,0 +1,5 @@
+{
+  "description": "A method that nobody can await.",
+  "expected": [ { "ruleId": "RP0002", "line": 7 } ],
+  "exampleFix": "    public async Task Send(string email)"
+}

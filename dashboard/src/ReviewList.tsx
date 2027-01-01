@@ -1,6 +1,6 @@
 import type { ReviewSummary } from './api/types'
 import { ReviewRow } from './ReviewRow'
-import { groupByDay } from './groupByDay'
+import { groupByRepo } from './groupByRepo'
 
 export function ReviewList({ reviews }: { reviews: ReviewSummary[] }) {
     return (
@@ -13,10 +13,10 @@ export function ReviewList({ reviews }: { reviews: ReviewSummary[] }) {
                     <th>Reviewed</th>
                 </tr>
             </thead>
-            {groupByDay(reviews).map(group => (
-                <tbody key={group.day}>
-                    <tr className="day">
-                        <th colSpan={4} scope="rowgroup">{group.day}</th>
+            {groupByRepo(reviews).map(group => (
+                <tbody key={group.repo}>
+                    <tr className="repo">
+                        <th colSpan={4} scope="rowgroup">{group.repo}</th>
                     </tr>
                     {group.reviews.map(x => (
                         <ReviewRow key={x.id} review={x} />

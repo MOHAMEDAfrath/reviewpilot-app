@@ -73,7 +73,7 @@ test('a click adds the next page below the reviews on screen', async () => {
 
   await clickShowMore()
   await reviewLink(2)
-  expect(shownReviews()).toEqual([5, 4, 3, 2].map(id => `test-owner/test-repo #${id}`))
+  expect(shownReviews()).toEqual([5, 4, 3, 2].map(id => `#${id}`))
 
   // The second click loads page 3, not page 2 again. Then everything is on screen.
   await clickShowMore()
@@ -90,7 +90,7 @@ test('a review that arrives while you read is not shown twice, and is counted', 
   await clickShowMore()
   await reviewLink(2)
 
-  expect(shownReviews()).toEqual([4, 3, 2].map(id => `test-owner/test-repo #${id}`))
+  expect(shownReviews()).toEqual([4, 3, 2].map(id => `#${id}`))
   expect(screen.getAllByRole('definition')[0]).toHaveTextContent('5') // the number "Reviews"
 
   // After the last page the button goes away, although review 5 (at the top) isn't on screen.

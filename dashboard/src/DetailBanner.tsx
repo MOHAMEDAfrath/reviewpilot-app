@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import type { ReviewDetail } from './api/types'
 import { Fact } from './Fact'
 import { FixLabel } from './FixLabel'
-import { dayName } from './groupByDay'
+import { dayName } from './dayName'
 
 export function DetailBanner({ review }: { review: ReviewDetail }) {
   const time = new Date(review.createdAt)

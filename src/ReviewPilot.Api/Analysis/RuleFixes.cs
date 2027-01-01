@@ -18,6 +18,7 @@ public static class RuleFixes
         CertificateCheckAnalyzer.Id, // which certificates are fine?
         "CA5390", // where should the key be stored?
         "CA5405", // which tokens are valid?
+        "CA5404", // which issuer and audience are right? Without them, "true" refuses every token
         "CA3006", // which programs may be started?
         "CA2241", // which value belongs in the empty placeholder?
         "CA2245", // which value did you mean to assign?

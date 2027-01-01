@@ -16,6 +16,7 @@ public class RuleFixesTests
     [InlineData("CA2200", true)]  // throw ex;
     [InlineData("RP0001", false)] // empty catch
     [InlineData("CA2100", false)] // SQL needs its parameters too
+    [InlineData("CA5404", false)] // ValidateIssuer = true also needs the right issuer
     public void Knows_which_rules_have_a_one_line_fix(string ruleId, bool expected)
     {
         Assert.Equal(expected, RuleFixes.HasOneLineFix(ruleId));

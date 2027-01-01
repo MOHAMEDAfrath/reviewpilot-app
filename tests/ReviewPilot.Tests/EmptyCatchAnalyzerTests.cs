@@ -168,4 +168,80 @@ public class EmptyCatchAnalyzerTests
 
         Assert.Equal(6, Assert.Single(findings).Line);
     }
+
+    [Theory]
+    // Specific: the code below the catch is the backup plan.
+    [InlineData("catch (OverflowException)", false)]
+    [InlineData("catch (System.OverflowException)", false)]
+    [InlineData("catch (UnknownException)", false)]
+    [InlineData("catch (Exception ex) when (ex is JsonException)", false)]
+    [InlineData("catch (Exception ex) when (ex is JsonException or NotSupportedException)", false)]
+    [InlineData("catch (Exception ex) when (ex is JsonException || ex is System.FormatException)", false)]
+    // Catches everything, so it also hides the errors nobody thought of.
+    [InlineData("catch", true)]
+    [InlineData("catch (Exception)", true)]
+    [InlineData("catch (System.Exception)", true)]
+    [InlineData("catch (Exception ex) when (ex is not JsonException)", true)]
+    [InlineData("catch (Exception ex) when (ex is JsonException or Exception)", true)]
+    [InlineData("catch (Exception ex) when (retry)", true)]
+    public async Task A_fallback_after_the_catch_is_fine_only_for_named_exceptions(string catchLine, bool reported)
+    {
+        var findings = await AnalyzeAsync(
+            "class Demo",
+            "{",
+            "    decimal Read(string text, bool retry)",
+            "    {",
+            "        try { return Convert.ToDecimal(text); }",
+            $"        {catchLine} {{ }}",
+            "        return decimal.Parse(text);",
+            "    }",
+            "}");
+
+        Assert.Equal(reported, findings.Count == 1);
+    }
+
+    [Theory]
+    [InlineData("return Load();", false)]
+    [InlineData("var text = Load(); if (text != null) return text;", false)]
+    [InlineData("using (Open()) { return Load(); }", false)]
+    // The code below the catch also runs after a success, so it isn't a backup plan.
+    [InlineData("Save();", true)]
+    [InlineData("if (cached) return Load(); Save();", true)]
+    [InlineData("Func<string> load = () => { return Load(); };", true)]
+    public async Task A_fallback_needs_a_try_that_returns_the_value(string tryCode, bool reported)
+    {
+        var findings = await AnalyzeAsync(
+            "class Demo",
+            "{",
+            "    string Run(bool cached)",
+            "    {",
+            $"        try {{ {tryCode} }}",
+            "        catch (IOException) { }",
+            "        return \"saved\";",
+            "    }",
+            "}");
+
+        Assert.Equal(reported, findings.Count == 1);
+    }
+
+    [Fact]
+    public async Task Reports_an_empty_catch_with_nothing_after_it()
+    {
+        // The loop tries the next path, and nobody learns that this one failed.
+        var findings = await AnalyzeAsync(
+            "class Demo",
+            "{",
+            "    string Run(string[] paths)",
+            "    {",
+            "        foreach (var path in paths)",
+            "        {",
+            "            try { return File.ReadAllText(path); }",
+            "            catch (IOException) { }",
+            "        }",
+            "        return \"\";",
+            "    }",
+            "}");
+
+        Assert.Equal(8, Assert.Single(findings).Line);
+    }
 }

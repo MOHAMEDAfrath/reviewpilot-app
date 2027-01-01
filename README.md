@@ -2,15 +2,25 @@
 
 [![CI](https://github.com/MOHAMEDAfrath/reviewpilot-app/actions/workflows/ci.yml/badge.svg)](https://github.com/MOHAMEDAfrath/reviewpilot-app/actions/workflows/ci.yml)
 
-ReviewPilot is a GitHub App that reviews C# pull requests. Roslyn, the .NET compiler platform,
-finds the issues in the changed lines, and Gemini explains each one in plain English, with a
-one-click fix where a single line is enough.
+ReviewPilot is a GitHub App that reviews C# pull requests. Open a pull request and it comments on
+the lines that have a problem, explains why, and suggests a fix you can apply with one click when a
+single line is enough.
 
-I built it to learn how to use an LLM in a product without having to trust everything it says.
+![A ReviewPilot comment on a pull request: it explains that dividing two whole numbers makes every discount zero and suggests a one-line fix](docs/images/review.png)
 
-- **Live demo:** [the dashboard, no sign-in needed](https://reviewpilot-dashboard.afrathismath.workers.dev/reviews)
-- **See a real review:** [pull request #11 on the test repo](https://github.com/MOHAMEDAfrath/reviewpilot-test/pull/11)
-- **Install it on your repo:** [GitHub App page](https://github.com/apps/reviewpilot-afrath/installations/new)
+I'm a .NET developer, and I built this to learn how to use an LLM in a real product. The question I
+kept coming back to was how to get something useful out of a model without having to trust
+everything it says.
+
+My answer was to split the work. Roslyn, the .NET compiler platform, finds the problems. Gemini only
+explains them.
+
+**Have a look:**
+[live dashboard](https://reviewpilot-dashboard.afrathismath.workers.dev/reviews) (no sign-in needed) ·
+[a real review](https://github.com/MOHAMEDAfrath/bookshop-api/pull/3) ·
+[install it on your repo](https://github.com/apps/reviewpilot-afrath/installations/new)
+
+The app runs on free hosting that goes to sleep, so the first visit can take up to a minute.
 
 ## How it works
 
@@ -26,12 +36,32 @@ flowchart LR
     DB --> Dashboard[React dashboard]
 ```
 
-**Roslyn decides what is wrong; the AI only explains it.** Every comment must match a real
-finding (same file, line and rule), or it is thrown away before it reaches GitHub. So the
-model can word something badly, but it can't add a comment about an issue Roslyn didn't report.
+Every comment from Gemini has to match something Roslyn found: same file, same line, same rule. If it
+doesn't match, it never reaches GitHub. Gemini can still explain something badly, but it can't report
+a problem that Roslyn didn't find.
 
-It checks 92 rules: 68 built-in .NET ones (CA), 11 compiler warnings (CS) and 13 of my own (RP). Each rule has a fixed severity,
-set in the code and not by the AI, so the same problem always gets the same level.
+Suggested fixes get checked too. Before posting one, the app puts it into the code and runs Roslyn
+again. If the problem is still there, or the fix adds a compile error, you get the comment without the fix.
+
+And if Gemini is down, you still get a review. It just uses Roslyn's own messages.
+
+Each review is also saved, so you can look back at it in the dashboard. The ones in these pictures are
+real reviews of [bookshop-api](https://github.com/MOHAMEDAfrath/bookshop-api/pulls), a small demo
+project whose pull requests have bugs in them on purpose.
+
+![The ReviewPilot dashboard, with totals, a chart of findings per review and a list of reviewed pull requests](docs/images/dashboard.png)
+
+![A review in the dashboard: a summary, the list of findings with their severity, and each comment with its suggested fix](docs/images/review-page.png)
+
+## What it looks for
+
+There are 92 rules: 68 that come with .NET (CA), 11 compiler warnings (CS) and 13 custom ones (RP).
+They cover things like SQL injection, passwords left in the code, swallowed exceptions, missing
+`await`s and objects that are never disposed. The severity of each rule is set in the code, so the
+same problem always gets the same level.
+
+<details>
+<summary>See all 92 rules</summary>
 
 | Severity | Finds | Rules |
 |---|---|---|
@@ -56,66 +86,75 @@ set in the code and not by the AI, so the same problem always gets the same leve
 | Low | slow or unnecessary work, such as `Count() > 0` | CA1827, CA1828, CA1829, CA1841, CA1853, CA1854, CA1864, CA1868, CA1869, CA1871, CA2028 |
 | Low | unclear exceptions and logging | CA2201, CA2208, CA2254 |
 
-## Measuring the AI
+</details>
 
-`eval/` holds small C# files with planted bugs, plus clean code that must get no comments. A
-runner sends each one through Roslyn and Gemini, and code (not another model) does the scoring.
+## Does the AI part work?
 
-| Check on the prompt in use | Score |
+I didn't want to judge that by reading a few comments and deciding they looked fine. So `eval/` has a
+set of small C# files with bugs I planted, plus some clean code that should get no comments. Each
+file goes through Roslyn and Gemini, and ordinary code scores the result.
+
+| What is checked | Score |
 |---|---|
-| Planted bugs found by Roslyn | 22/22 |
-| Every finding explained, with the exact file, line and rule | 22/22 |
-| A fix is suggested wherever one line is enough | 17/17 |
-| Suggested fix makes the finding go away and still compiles | 17/17 |
-| Comment is short and in its own words | 22/22 |
+| Roslyn finds the planted bugs | 22/22 |
+| Every finding is explained, with the right file, line and rule | 22/22 |
+| A fix is suggested where one line is enough | 17/17 |
+| The fix removes the problem and still compiles | 17/17 |
+| The comment is short and in its own words | 22/22 |
 
-These are small cases, and I improved the prompt with them, so expect less on real code.
+Don't read too much into the perfect scores. The cases are small, and I used the same ones to improve
+the prompt. Expect less on real code.
 
-**The app runs the same check on every fix before posting it.** If a fix fails, the comment is posted
-without it. Rules that need several lines, or a decision by the developer, never get a suggested fix:
-a fixed list in C# decides that, not the AI.
+Two things I learned from measuring:
 
-**Why the list exists:** a real pull request got no fix for `FirstOrDefault().Customer`. Telling Gemini
-when it may skip a fix made it skip easy ones. Telling it to always try made it guess, and three wrong
-fixes passed the check. Now Gemini always tries, and code decides what is posted.
+**Giving the model a way out backfired.** A real pull request got no fix for
+`FirstOrDefault().Customer`, which is an easy one. When I told Gemini it could skip the hard cases, it
+skipped easy ones too. When I told it to always try, it started guessing, and three wrong fixes got
+past my checks. Now Gemini always tries, and a fixed list in C# says which rules never get a
+suggested fix.
 
-**One feature I built, measured and left out:** letting Gemini add design suggestions of its own.
-In the last two test runs it caught one of two planted design problems, most of its extra
-suggestions weren't useful, and the Roslyn fixes became less reliable (9/9, then 8/9).
+**A feature I liked didn't make it.** I let Gemini add design suggestions of its own. In the last two
+test runs it caught one of two planted design problems, most of its other suggestions weren't useful,
+and the normal fixes got less reliable (9/9, then 8/9). I left it out.
 
-## Design decisions
+## Security and privacy
 
-- **Pull request code is never built or run.** It is untrusted, so Roslyn only analyses the text of the changed files.
-- **Private repositories are skipped.** Google may use free-tier prompts, so only public code is sent to Gemini.
-- **Gemini sees as little as possible.** Only the changes in C# files are sent, and passwords and keys in them are replaced with `***` first. Secrets are recognised by name or in a connection string, so this lowers the risk but can miss some.
-- **Text from a pull request is data, not instructions.** The prompt says so, and the validator limits what a trick could achieve.
+Pull requests come from strangers, so the app never builds or runs their code. Roslyn only reads the
+text of the changed files. Anything written in a pull request is treated as data, not as instructions
+for the AI, and the matching step limits what a prompt injection could do.
+
+Google may use prompts sent to the free tier, so private repos are skipped completely. For public
+ones, Gemini gets only the changes in C# files, with passwords and keys replaced by `***`. Secrets are
+recognised by their name or in a connection string, so this can miss some.
+
+When you sign in to the dashboard, you see only the reviews of your own repos. Your GitHub token is
+used once, to ask GitHub who you are, and isn't kept.
+
+## Before you install it
+
 - **It only comments.** It never approves or blocks a pull request.
-- **You only see your own reviews.** The API checks this for every request, and answers 404 for anyone else's review.
-- **The GitHub token is thrown away after sign-in.** It is used once, to ask who you are. After that, an `HttpOnly` cookie does the job.
-- **At most one Gemini call per review,** repeated only if Gemini is busy or doesn't answer, to stay within the free quota.
-- **A review doesn't depend on the AI.** If Gemini fails after the retries, Roslyn's own messages are posted, without suggested fixes.
-- **You can check the source.** Every comment links to an official page about the problem, from Microsoft or OWASP. The links are fixed in the code, so the AI can't invent one.
+- **It reviews new lines only.** You get a review when you open a pull request. After a push, or when you reopen it, it looks at what changed since the last review. If it finds nothing, it writes no review.
+- **It tells you what you fixed,** for example "2 of 3 reported issues are fixed". That means Roslyn no longer finds them.
+- **It skips rebases and force pushes,** because it can't tell old lines from new ones. Normal pushes after that work again.
+- **It can miss things.** It sees only the changed files, not the whole project.
+- **There are limits.** A review has at most 20 comments, the most serious first. Each account gets 10 reviews a day, with 50 a day for everyone together, because we all share one free Gemini quota. The count starts again at 00:00 UTC.
+- **The first review can be slow** if the app was asleep. When it wakes up, it asks GitHub to resend what it missed.
+- **Organisation repos are reviewed, but don't show in the dashboard yet.**
 
-## Good to know before you install it
-
-- It reviews C# files when a pull request is **opened**, and after each **push** only the lines that are new since the last review. If it finds nothing in them, it writes no review.
-- After a push it also says what is **fixed**, for example "2 of 3 reported issues are fixed", without using the AI. "Fixed" means that Roslyn no longer finds the issue. It says this once, not after every push. The dashboard shows it too, for example "All fixed".
-- A rebase or force push isn't reviewed, because old and new lines can't be told apart. Normal pushes after it are.
-- A review has at most 20 comments, and the most serious findings are kept.
-- It sees only the changed files, so it can miss problems that depend on the rest of the project.
-- Each account gets 10 reviews a day, and there are 50 a day for everyone together. When the limit is reached, ReviewPilot says so on the pull request, at most once a day. The count starts again at 00:00 UTC.
-- It runs on free hosting that sleeps when idle, so the first pull request after a quiet period gets its review a little later. When the app wakes up, it asks GitHub to resend any webhook it missed, and it never reviews the same commit twice.
-- Sign in to the dashboard with GitHub to see the reviews of your own repos. Repos that belong to an organisation are reviewed too, but don't show in the dashboard yet.
+Every comment also links to a page about the problem, from Microsoft or OWASP. Those links are fixed in
+the code, so the AI can't make one up.
 
 ## Built with
 
-C# and ASP.NET Core (.NET 10), Roslyn, Microsoft.Extensions.AI with Gemini, Polly, Octokit,
-EF Core and PostgreSQL, React and TypeScript (Vite), xUnit and Moq, Vitest, Docker and GitHub Actions.
-The API runs on Render, the database on Neon and the dashboard on Cloudflare.
+- **API:** C#, ASP.NET Core (.NET 10), Roslyn, EF Core, PostgreSQL, Octokit, Polly
+- **AI:** Gemini through Microsoft.Extensions.AI
+- **Dashboard:** React and TypeScript with Vite
+- **Tests and CI:** xUnit, Moq, Vitest, GitHub Actions
+- **Hosting:** Render (API, in Docker), Neon (database), Cloudflare (dashboard)
 
 ## Run it locally
 
-**Just the dashboard, with made-up reviews** (needs Node 24):
+The quickest way to see something is the dashboard with made-up reviews. You only need Node 24:
 
 ```
 cd dashboard
@@ -123,7 +162,7 @@ npm ci
 npm run dev:sample
 ```
 
-**Everything** (needs the .NET 10 SDK, PostgreSQL, a Gemini API key and your own GitHub App):
+To run everything, you need the .NET 10 SDK, Node 24, PostgreSQL, a Gemini API key and your own GitHub App.
 
 1. Create a GitHub App with *Contents: read* and *Pull requests: read and write*, subscribed to
    the *Pull request* event. Its webhook needs a public address that forwards to port 5224, such

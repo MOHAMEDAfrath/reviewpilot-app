@@ -103,9 +103,29 @@ file goes through Roslyn and Gemini, and ordinary code scores the result.
 | The comment is short and in its own words | 22/22 |
 
 Don't read too much into the perfect scores. The cases are small, and I used the same ones to improve
-the prompt. Expect less on real code.
+the prompt. Real code is a harder test, so I tried that as well.
 
-Two things I learned from measuring:
+### On real code
+
+I took real commits from 20 open-source apps, chosen by rules I set before running anything, and opened
+each one as a pull request. This is how the comments turned out:
+
+| | New lines | Comments | Useful | False alarms |
+|---|---|---|---|---|
+| Round 1, 10 apps | about 1,850 | 4 | 1 | 3 |
+| Round 2, 10 other apps | about 1,350 | 1 | 0 | 1 |
+
+That was less flattering than the table above. Gemini explained every false alarm as if it were a real
+problem, so the AI doesn't notice when Roslyn is wrong. After round 1, I fixed the causes of its false
+alarms, and they didn't come back in round 2. The one from round 2 is fixed now too.
+
+The authors had already accepted this code, so there wasn't much to find. Still, I had Claude read
+the round 2 changes before ReviewPilot saw them, and it found three small problems that ReviewPilot
+then missed. ReviewPilot knows common mistake patterns. It doesn't find logic bugs.
+
+The [code and the round 2 reviews](https://github.com/MOHAMEDAfrath/reviewpilot-unseen) are public.
+
+### What I learned
 
 **Giving the model a way out backfired.** A real pull request got no fix for
 `FirstOrDefault().Customer`, which is an easy one. When I told Gemini it could skip the hard cases, it

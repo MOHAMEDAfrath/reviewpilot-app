@@ -126,7 +126,8 @@ public sealed class RoslynReviewer(
             var span = diagnostic.Location.GetLineSpan();
             var line = span.StartLinePosition.Line + 1; // Roslyn counts from 0, GitHub from 1
 
-            if (changedLines.TryGetValue(span.Path, out var lines) && lines.Contains(line))
+            if (changedLines.TryGetValue(span.Path, out var lines) && lines.Contains(line)
+                && !FalseAlarms.Contains(diagnostic, compilation))
             {
                 findings.Add(new Finding(
                     span.Path, line, diagnostic.Id, diagnostic.GetMessage(CultureInfo.InvariantCulture)));

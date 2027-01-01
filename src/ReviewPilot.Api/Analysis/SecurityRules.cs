@@ -77,19 +77,28 @@ public sealed partial class RawSqlAnalyzer() : CustomRule(Id,
         if (call.Expression is not MemberAccessExpressionSyntax || NameOf(call) is not { } name) return;
 
         var isEntityFramework = EntityFramework.Contains(name);
-        if (!isEntityFramework && !DapperMethod().IsMatch(name)) return;
+        var isFromSql = name == "FromSql";
+        if (!isEntityFramework && !isFromSql && !DapperMethod().IsMatch(name)) return;
 
         foreach (var argument in call.ArgumentList.Arguments.Take(2))
         {
+            // FromSql($"...{value}") is safe: EF Core turns the values into parameters. Older versions
+            // also take a string, and there the values are already part of the text.
+            if (isFromSql && !IsPlainString(context, argument.Expression)) continue;
+
             var sql = Origin(context, argument.Expression);
             // Query and Execute are common names, so there the text has to look like SQL.
-            if (HasUnsafeValue(context, sql) && (isEntityFramework || SqlStart().IsMatch(sql.ToString())))
+            if (HasUnsafeValue(context, sql) && (isEntityFramework || isFromSql || SqlStart().IsMatch(sql.ToString())))
             {
                 Report(context, argument.Expression, name);
                 return;
             }
         }
     }
+
+    private static bool IsPlainString(SyntaxNodeAnalysisContext context, ExpressionSyntax expression) =>
+        WithoutParentheses(expression) is not InterpolatedStringExpressionSyntax
+        && KnownType(context, expression)?.SpecialType == SpecialType.System_String;
 
     /// <summary>For Query(sql): the text given to the local variable sql.</summary>
     private static ExpressionSyntax Origin(SyntaxNodeAnalysisContext context, ExpressionSyntax expression) =>

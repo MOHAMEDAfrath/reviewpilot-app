@@ -4,15 +4,15 @@ using ReviewPilot.Api.GitHub;
 
 namespace ReviewPilot.Tests;
 
-/// <summary>Both patterns come from real projects. The "still reported" tests keep real bugs visible.</summary>
+/// <summary>The patterns come from real projects. The "still reported" tests keep real bugs visible.</summary>
 public class FalseAlarmsTests
 {
     private static readonly RoslynReviewer Reviewer =
         RoslynReviewer.CreateDefault(NullLogger<RoslynReviewer>.Instance);
 
-    private static async Task<bool> IsReportedAsync(string ruleId, string members)
+    private static async Task<bool> IsReportedAsync(string ruleId, string members, string usings = "")
     {
-        var text = $"class Demo\n{{\n{members}\n}}";
+        var text = $"{usings}\nclass Demo\n{{\n{members}\n}}";
         var file = new SourceFile("Demo.cs", text, Enumerable.Range(1, text.Split('\n').Length).ToHashSet());
         return (await Reviewer.AnalyzeAsync([file])).Any(f => f.RuleId == ruleId);
     }
@@ -44,6 +44,59 @@ public class FalseAlarmsTests
             }
             static HttpClient CreateClient() => new HttpClient();
             """));
+    }
+
+    [Theory]
+    [InlineData("return kind switch { 1 => await c.GetAsync(\"a\"), _ => new HttpResponseMessage() };")]
+    [InlineData("return kind == 1 ? await c.GetAsync(\"a\") : new HttpResponseMessage();")]
+    [InlineData("return kind switch { 1 => await c.GetAsync(\"a\"), _ => (kind > 5 ? new HttpResponseMessage() : await c.GetAsync(\"b\")) };")]
+    public async Task An_object_that_is_returned_belongs_to_the_caller(string body)
+    {
+        Assert.False(await IsReportedAsync("CA2000", $"async Task<HttpResponseMessage> M(HttpClient c, int kind) {{ {body} }}"));
+    }
+
+    [Fact]
+    public async Task The_same_is_true_for_a_method_with_an_arrow()
+    {
+        Assert.False(await IsReportedAsync("CA2000",
+            "async Task<HttpResponseMessage> M(HttpClient c, int kind) => kind switch { 1 => await c.GetAsync(\"a\"), _ => new HttpResponseMessage() };"));
+    }
+
+    [Theory]
+    [InlineData("return kind switch { 1 => 0, _ => (int)new HttpResponseMessage().StatusCode };")] // only a part is returned
+    [InlineData("var r = kind switch { 1 => await c.GetAsync(\"a\"), _ => new HttpResponseMessage() }; return (int)r.StatusCode;")]
+    public async Task An_object_that_is_not_returned_is_still_reported(string body)
+    {
+        Assert.True(await IsReportedAsync("CA2000", $"async Task<int> M(HttpClient c, int kind) {{ {body} }}"));
+    }
+
+    private static Task<bool> HelperIsReportedAsync(string parameters, string before = "", string sql = "sql") =>
+        IsReportedAsync("CA2100", $$"""
+            static int Run(SqlConnection conn, {{parameters}})
+            {
+                {{before}}
+                using var cmd = new SqlCommand({{sql}}, conn);
+                return cmd.ExecuteNonQuery();
+            }
+            """, "using Microsoft.Data.SqlClient;");
+
+    [Theory]
+    [InlineData("string sql, params SqlParameter[] values")]
+    [InlineData("string sql, List<SqlParameter> values")]
+    [InlineData("string sql, SqlParameter value")]
+    public async Task A_helper_that_takes_the_sql_and_its_parameters_is_fine(string parameters)
+    {
+        Assert.False(await HelperIsReportedAsync(parameters));
+    }
+
+    [Theory]
+    [InlineData("string sql", "", "sql")]                                                    // nowhere to put the values
+    [InlineData("string sql, string name, SqlParameter value", "", "sql + name")]            // adds text itself
+    [InlineData("string sql, string name, SqlParameter value", "sql += name;", "sql")]       // the same, one line earlier
+    [InlineData("string sql, string name, SqlParameter value", "sql = sql + name;", "sql")]
+    public async Task Any_other_sql_from_outside_is_still_reported(string parameters, string before, string sql)
+    {
+        Assert.True(await HelperIsReportedAsync(parameters, before, sql));
     }
 
     /// <summary>The code after two tasks that use the same disposable object.</summary>

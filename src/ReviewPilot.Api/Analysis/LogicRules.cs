@@ -35,6 +35,10 @@ public sealed class NullResultAnalyzer() : CustomRule(Id,
         var plainName = isAwaited && name.EndsWith("Async", StringComparison.Ordinal) ? name[..^"Async".Length] : name;
         if (name != "as" && !CanBeNull.Contains(plainName)) return;
 
+        // Pairs of a dictionary are structs, so they are never null. When the dictionary is in a file
+        // we can't see, Key and Value are the only sign of one.
+        if (member.Name.Identifier.ValueText is "Key" or "Value" && KnownType(context, value) is null) return;
+
         // A number or date is never null, and a call on the result may be an extension method that allows null.
         if (KnownType(context, value) is { IsValueType: true }) return;
         if (context.SemanticModel.GetSymbolInfo(member, context.CancellationToken).Symbol is IMethodSymbol { IsExtensionMethod: true }) return;

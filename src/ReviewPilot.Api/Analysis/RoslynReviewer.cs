@@ -26,11 +26,23 @@ public sealed class RoslynReviewer(
 {
     // The assemblies of the .NET runtime this app runs on, so Roslyn knows types
     // like string and Task. Loaded once, on first use, because there are hundreds.
+    // The "references" folder adds types from packages that our rules need, like SqlCommand.
     private static readonly Lazy<ImmutableArray<MetadataReference>> References = new(() =>
         ((string?)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") ?? "")
             .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
+            .Concat(PackageReferences())
             .Select(path => (MetadataReference)MetadataReference.CreateFromFile(path))
             .ToImmutableArray());
+
+    /// <summary>The build copies these DLLs (see the csproj). They are only read, never run.</summary>
+    private static string[] PackageReferences()
+    {
+        var folder = Path.Combine(AppContext.BaseDirectory, "references");
+        var paths = Directory.Exists(folder) ? Directory.GetFiles(folder, "*.dll") : [];
+        return paths.Length > 0
+            ? paths
+            : throw new InvalidOperationException($"No reference DLLs found in {folder}. Check the build copies them.");
+    }
 
     private static readonly CSharpParseOptions ParseOptions = new(LanguageVersion.Latest);
 

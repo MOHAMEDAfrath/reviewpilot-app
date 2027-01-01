@@ -12,13 +12,31 @@ public static class FalseAlarms
 {
     public static bool Contains(Diagnostic diagnostic, Compilation compilation)
     {
-        if (diagnostic.Id is not ("CA2000" or "CA2025") || diagnostic.Location.SourceTree is not { } tree)
+        if (diagnostic.Id is not ("CA2000" or "CA2025" or "CA2100") || diagnostic.Location.SourceTree is not { } tree)
             return false;
 
         var node = tree.GetRoot().FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true);
-        return diagnostic.Id == "CA2000"
-            ? IsClientFromFactory(node, compilation.GetSemanticModel(tree))
-            : IsAwaitedBeforeDispose(node);
+        return diagnostic.Id switch
+        {
+            "CA2000" => IsReturned(node) || IsClientFromFactory(node, compilation.GetSemanticModel(tree)),
+            "CA2025" => IsAwaitedBeforeDispose(node),
+            _ => IsSqlHelper(node, compilation.GetSemanticModel(tree)),
+        };
+    }
+
+    /// <summary>
+    /// CA2000: the object itself is returned, so the caller has to dispose it. The rule knows this for
+    /// "return new X();" but not always for a choice: "return kind switch { 1 => await A(), _ => new X() };"
+    /// </summary>
+    private static bool IsReturned(SyntaxNode node)
+    {
+        while (node.Parent is ParenthesizedExpressionSyntax
+               or SwitchExpressionArmSyntax
+               || node.Parent is SwitchExpressionSyntax choice && choice.GoverningExpression != node
+               || node.Parent is ConditionalExpressionSyntax condition && condition.Condition != node)
+            node = node.Parent;
+
+        return node.Parent is ReturnStatementSyntax or ArrowExpressionClauseSyntax;
     }
 
     /// <summary>
@@ -29,6 +47,36 @@ public static class FalseAlarms
         && model.GetSymbolInfo(node).Symbol is IMethodSymbol { Name: "CreateClient" } method
         && method.ContainingType.ToDisplayString() is
             "System.Net.Http.IHttpClientFactory" or "System.Net.Http.HttpClientFactoryExtensions";
+
+    /// <summary>
+    /// CA2100: a helper like Run(string sql, params SqlParameter[] values) that passes the SQL on unchanged.
+    /// Callers can keep text and values apart, which is the right way. Without the second
+    /// parameter the finding stays, because then the values can only be in the text.
+    /// </summary>
+    private static bool IsSqlHelper(SyntaxNode node, SemanticModel model)
+    {
+        var text = node switch
+        {
+            BaseObjectCreationExpressionSyntax { ArgumentList.Arguments: [var first, ..] } => first.Expression,
+            AssignmentExpressionSyntax assignment => assignment.Right,
+            _ => null,
+        };
+        if (text is null || model.GetSymbolInfo(text).Symbol is not IParameterSymbol { ContainingSymbol: IMethodSymbol method } sql)
+            return false;
+
+        var isChanged = node.FirstAncestorOrSelf<MemberDeclarationSyntax>()!.DescendantNodes()
+            .OfType<AssignmentExpressionSyntax>().Any(a => IsVariable(a.Left, sql.Name));
+        return !isChanged && method.Parameters.Any(p => HoldsSqlParameters(p.Type));
+    }
+
+    /// <summary>SqlParameter and the like, or an array or list of them.</summary>
+    private static bool HoldsSqlParameters(ITypeSymbol type) => type switch
+    {
+        IArrayTypeSymbol array => HoldsSqlParameters(array.ElementType),
+        INamedTypeSymbol { TypeArguments: [var item] } => HoldsSqlParameters(item),
+        _ => type.ToDisplayString() == "System.Data.IDataParameter"
+            || type.AllInterfaces.Any(i => i.ToDisplayString() == "System.Data.IDataParameter"),
+    };
 
     /// <summary>
     /// CA2025: the task is kept in a variable, and the same block waits for it before anything can be disposed:

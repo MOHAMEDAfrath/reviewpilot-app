@@ -107,23 +107,30 @@ the prompt. Real code is a harder test, so I tried that as well.
 
 ### On real code
 
-I took real commits from 20 open-source apps, chosen by rules I set before running anything, and opened
-each one as a pull request. This is how the comments turned out:
+I took real code from 30 open-source apps, chosen by rules I set before running anything, and opened
+a pull request for each app. Rounds 1 and 2 used one commit per app, and round 3 used up to 20 whole
+files. This is how the comments turned out:
 
-| | New lines | Comments | Useful | False alarms |
-|---|---|---|---|---|
-| Round 1, 10 apps | about 1,850 | 4 | 1 | 3 |
-| Round 2, 10 other apps | about 1,350 | 1 | 0 | 1 |
+| | New lines | Comments | Useful | Debatable | False alarms |
+|---|---|---|---|---|---|
+| Round 1, 10 apps | about 1,850 | 4 | 1 | 0 | 3 |
+| Round 2, 10 other apps | about 1,350 | 1 | 0 | 0 | 1 |
+| Round 3, 10 apps with a database | about 17,650 | 17 | 7 | 3 | 7 |
 
 That was less flattering than the table above. Gemini explained every false alarm as if it were a real
 problem, so the AI doesn't notice when Roslyn is wrong. After round 1, I fixed the causes of its false
-alarms, and they didn't come back in round 2. The one from round 2 is fixed now too.
+alarms, and they didn't come back in round 2. The one from round 2 is fixed now too. In round 3, six of
+the seven false alarms were empty `catch` blocks that were harmless or had a backup plan right after them.
+I've since made that rule more careful, which removes two of them. The table keeps the original numbers.
 
 The authors had already accepted this code, so there wasn't much to find. Still, I had Claude read
 the round 2 changes before ReviewPilot saw them, and it found three small problems that ReviewPilot
-then missed. ReviewPilot knows common mistake patterns. It doesn't find logic bugs.
+then missed. For round 3 its list had 13 problems, and ReviewPilot found one: a database login written in
+the code. It had no rule for 11 of the others. ReviewPilot knows common mistake patterns. It doesn't find
+logic bugs.
 
-The [code and the round 2 reviews](https://github.com/MOHAMEDAfrath/reviewpilot-unseen) are public.
+The [code, the rules and the round 3 reviews](https://github.com/MOHAMEDAfrath/reviewpilot-unseen) are
+public. The pull requests from rounds 1 and 2 are no longer online.
 
 ### What I learned
 

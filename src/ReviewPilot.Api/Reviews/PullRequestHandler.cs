@@ -33,7 +33,7 @@ public sealed class PullRequestHandler(
     /// <summary>
     /// Reviews a pull request when it is opened, and after each push (or when it is reopened)
     /// only the lines that are new since the last review. Roslyn finds the issues on those lines,
-    /// one Gemini call explains them, Roslyn checks the suggested fixes, the result is posted as a GitHub review and then stored.
+    /// one Gemini call explains them (none if nothing was found), Roslyn checks the suggested fixes, the result is posted as a GitHub review and then stored.
     /// If Gemini fails, the review has Roslyn's own messages instead.
     /// Does nothing for other actions, or when today's limit is reached.
     /// </summary>
@@ -95,8 +95,10 @@ public sealed class PullRequestHandler(
             return;
         }
 
-        var diff = await diffs.GetAsync(job);
-        var run = await ReviewOrFallbackAsync(job, diff, findings);
+        // Without findings there is nothing to explain, so save the Gemini call.
+        var run = findings.Count == 0
+            ? new ReviewRun(FallbackReview.NothingFound, FallbackReview.Model, 0, 0, TimeSpan.Zero)
+            : await ReviewOrFallbackAsync(job, await diffs.GetAsync(job), findings);
 
         // One click on GitHub puts a fix into the code, so only post fixes that work.
         var checkedReview = await SuggestionChecker.RemoveBrokenAsync(run.Result, files, roslyn);

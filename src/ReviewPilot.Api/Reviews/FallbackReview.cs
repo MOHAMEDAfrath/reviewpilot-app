@@ -2,7 +2,7 @@ using ReviewPilot.Api.Analysis;
 
 namespace ReviewPilot.Api.Reviews;
 
-/// <summary>The review we post when Gemini can't be used: Roslyn's findings in Roslyn's own words.</summary>
+/// <summary>The reviews we post without Gemini: when it can't be used, and when there is nothing to explain.</summary>
 public static class FallbackReview
 {
     /// <summary>Stored where a Gemini review has the model name, so the dashboard shows the difference.</summary>
@@ -10,6 +10,13 @@ public static class FallbackReview
 
     public const string Summary =
         "The AI explanation isn't available right now, so these are the analyzer's own messages.";
+
+    /// <summary>
+    /// For a pull request without findings. It says what was checked, and not that nothing was found:
+    /// <see cref="ReviewFormatter.ReviewBody"/> adds that line.
+    /// </summary>
+    public static readonly ReviewResult NothingFound =
+        new("ReviewPilot checks C# code for known mistake patterns. It doesn't look for logic bugs.", []);
 
     /// <summary>One comment per finding, in the same order, without a suggested fix.</summary>
     public static ReviewResult From(IReadOnlyList<Finding> findings)

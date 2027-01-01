@@ -38,6 +38,20 @@ public sealed class EmptyCatchAnalyzer : DiagnosticAnalyzer
         bool hasComments = catchDec.DescendantTrivia().Any(x => x.IsKind(SyntaxKind.SingleLineCommentTrivia) || x.IsKind(SyntaxKind.MultiLineCommentTrivia));
         if (hasComments) return;
         if (isStatement) return;
+        if (IsCancellation(catchClause.Declaration?.Type)) return;
         context.ReportDiagnostic(Diagnostic.Create(Rule, catchClause.CatchKeyword.GetLocation()));
+    }
+
+    /// <summary>
+    /// Cancelling work throws one of these on purpose, and usually there is nothing to handle.
+    /// Compares only the name, because the rule must also work when types are unknown.
+    /// </summary>
+    private static bool IsCancellation(TypeSyntax? type)
+    {
+        var name = type is QualifiedNameSyntax qualified ? qualified.Right : type;
+        return name is IdentifierNameSyntax
+        {
+            Identifier.ValueText: "OperationCanceledException" or "TaskCanceledException"
+        };
     }
 }

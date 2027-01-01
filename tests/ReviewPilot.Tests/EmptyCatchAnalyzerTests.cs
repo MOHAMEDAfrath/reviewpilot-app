@@ -129,6 +129,29 @@ public class EmptyCatchAnalyzerTests
         Assert.Equal(new[] { 6, 7 }, findings.Select(f => f.Line));
     }
 
+    [Theory]
+    [InlineData("OperationCanceledException", false)]
+    [InlineData("TaskCanceledException", false)]
+    [InlineData("System.OperationCanceledException ex", false)]
+    [InlineData("Exception", true)]
+    [InlineData("TimeoutException", true)]
+    public async Task Ignoring_a_cancellation_is_fine_but_nothing_else_is(string caught, bool reported)
+    {
+        // Stopping work on purpose throws this exception, and there is nothing to handle.
+        var findings = await AnalyzeAsync(
+            "class Demo",
+            "{",
+            "    async Task Stop(CancellationTokenSource source, Task work)",
+            "    {",
+            "        source.Cancel();",
+            "        try { await work; }",
+            $"        catch ({caught}) {{ }}",
+            "    }",
+            "}");
+
+        Assert.Equal(reported, findings.Count == 1);
+    }
+
     [Fact]
     public async Task Works_when_types_are_unknown()
     {

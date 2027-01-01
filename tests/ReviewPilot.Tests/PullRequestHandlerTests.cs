@@ -176,6 +176,23 @@ public class PullRequestHandlerTests
     }
 
     [Fact]
+    public async Task Nothing_found_gives_a_fixed_message_without_a_Gemini_call()
+    {
+        var job = Job("opened");
+        SetUpAnOpenedPullRequest(job);
+        _roslyn.Setup(r => r.AnalyzeAsync(It.IsAny<IReadOnlyList<SourceFile>>(), default)).ReturnsAsync([]);
+
+        await _handler.HandleAsync(job);
+
+        _reviewer.VerifyNoOtherCalls();
+        _diffs.VerifyNoOtherCalls();
+        _reviews.Verify(r => r.PostAsync(job, FallbackReview.NothingFound, false, null), Times.Once);
+        // Still stored, so the dashboard shows it and the same commit isn't reviewed again.
+        _store.Verify(s => s.SaveAsync(job, It.Is<IReadOnlyList<Finding>>(f => f.Count == 0), It.Is<ReviewRun>(x =>
+            x.Model == FallbackReview.Model && x.InputTokens == 0 && x.OutputTokens == 0)), Times.Once);
+    }
+
+    [Fact]
     public async Task Posts_and_stores_roslyns_messages_when_Gemini_fails()
     {
         var job = Job("opened");

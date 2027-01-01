@@ -12,12 +12,14 @@ public class MissedDeliveriesTests
         Assert.Equal([1L], MissedDeliveries.Select([Attempt(1, "a", 504)]));
     }
 
-    [Fact]
-    public void Resends_a_push_that_failed()
+    [Theory]
+    [InlineData("synchronize")]
+    [InlineData("reopened")]
+    public void Resends_a_push_or_reopening_that_failed(string action)
     {
-        var push = Attempt(1, "a", 504) with { Action = "synchronize" };
+        var delivery = Attempt(1, "a", 504) with { Action = action };
 
-        Assert.Equal([1L], MissedDeliveries.Select([push]));
+        Assert.Equal([1L], MissedDeliveries.Select([delivery]));
     }
 
     [Fact]

@@ -325,6 +325,27 @@ public class PullRequestHandlerTests
         await AssertPushIsReviewedAsync(true);
     }
 
+    // Commits pushed to a closed pull request send no event, so reopening it has to catch up.
+    [Theory]
+    [InlineData("old", "abc123", true, true)]     // commits were pushed while it was closed
+    [InlineData("abc123", "abc123", false, true)] // nothing new: it was only closed and reopened
+    [InlineData(null, "abc123", true, false)]     // it never had a review
+    [InlineData("old", "newer", false, true)]     // a push came right after: that event does the review
+    public async Task A_reopened_pull_request_is_reviewed_only_if_something_is_new(
+        string? lastSha, string head, bool reviewed, bool isFollowUp)
+    {
+        var job = Job("reopened");
+        SetUpAnOpenedPullRequest(job);
+        _store.Setup(s => s.LastReviewedShaAsync("octocat", "test-repo", 42)).ReturnsAsync(lastSha);
+        _changes.Setup(c => c.GetHeadShaAsync(job)).ReturnsAsync(head);
+        _changes.Setup(c => c.GetChangedLinesAsync(job, "old")).ReturnsAsync(Lines("src/Order.cs", 1));
+
+        await _handler.HandleAsync(job);
+
+        _reviews.Verify(r => r.PostAsync(job, Review, isFollowUp, It.IsAny<FixProgress?>()), reviewed ? Times.Once : Times.Never);
+        _reviewer.Verify(r => r.ReviewAsync(It.IsAny<string>(), It.IsAny<IReadOnlyList<Finding>>()), reviewed ? Times.Once : Times.Never);
+    }
+
     [Fact]
     public void Only_findings_on_new_lines_are_kept()
     {

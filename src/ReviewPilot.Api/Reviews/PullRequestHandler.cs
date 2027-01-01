@@ -27,9 +27,12 @@ public sealed class PullRequestHandler(
     /// <summary>GitHub's name for "new commits were pushed to the pull request".</summary>
     private const string Push = "synchronize";
 
+    /// <summary>GitHub sends no event for commits pushed to a closed pull request, so this one has to catch up.</summary>
+    private const string Reopened = "reopened";
+
     /// <summary>
-    /// Reviews a pull request when it is opened, and after each push only the lines that are new
-    /// since the last review. Roslyn finds the issues on those lines,
+    /// Reviews a pull request when it is opened, and after each push (or when it is reopened)
+    /// only the lines that are new since the last review. Roslyn finds the issues on those lines,
     /// one Gemini call explains them, Roslyn checks the suggested fixes, the result is posted as a GitHub review and then stored.
     /// If Gemini fails, the review has Roslyn's own messages instead.
     /// Does nothing for other actions, or when today's limit is reached.
@@ -37,7 +40,7 @@ public sealed class PullRequestHandler(
     public async Task HandleAsync(PullRequestJob job)
     {
         // Check first, then do the expensive work.
-        if (job.Action is not ("opened" or Push))
+        if (job.Action is not ("opened" or Push or Reopened))
             return;
 
         // The same event can arrive twice, because missed webhooks are resent.
@@ -49,7 +52,7 @@ public sealed class PullRequestHandler(
         }
 
         // Several quick pushes: only the newest one is worth a review.
-        if (job.Action == Push && await changes.GetHeadShaAsync(job) != job.HeadSha)
+        if (job.Action is Push or Reopened && await changes.GetHeadShaAsync(job) != job.HeadSha)
         {
             LogSkipped(job, "there is a newer push");
             return;

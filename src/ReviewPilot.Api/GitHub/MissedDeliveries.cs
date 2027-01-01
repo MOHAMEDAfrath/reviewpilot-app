@@ -15,13 +15,13 @@ public static class MissedDeliveries
     public const int MaxAttempts = 3;
 
     /// <summary>
-    /// Chooses which deliveries to resend: opened pull requests, and pushes to them
-    /// (GitHub calls that action "synchronize"), where every attempt failed.
+    /// Chooses which deliveries to resend: opened and reopened pull requests, and pushes
+    /// to them (GitHub calls that action "synchronize"), where every attempt failed.
     /// Returns the id of the newest attempt for each one.
     /// </summary>
     public static IReadOnlyList<long> Select(IEnumerable<WebhookDelivery> deliveries)
     {
-        var ids = deliveries.Where(x => x.Event == "pull_request" && (x.Action == "opened" || x.Action == "synchronize")).
+        var ids = deliveries.Where(x => x.Event == "pull_request" && x.Action is "opened" or "reopened" or "synchronize").
             GroupBy(y => y.Guid).
             Where(z => !z.Any(x => x.Succeeded) && z.Count() < MaxAttempts).
             Select(k => k.MaxBy(d => d.DeliveredAt)!.Id)

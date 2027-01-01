@@ -30,7 +30,7 @@ export function LoginPage() {
             GitHub tells ReviewPilot, which reads the C# files you changed. Your code is never built or run.
           </Step>
           <Step title="Roslyn finds the problems">
-            92 rules check for things like SQL injection, hardcoded passwords, null references and async mistakes.
+            93 rules check for things like SQL injection, hardcoded passwords, null references and async mistakes.
           </Step>
           <Step title="Gemini explains them">
             Every comment must match something Roslyn found, or it is thrown away before it reaches you.

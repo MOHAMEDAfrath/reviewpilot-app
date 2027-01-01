@@ -244,4 +244,29 @@ public class EmptyCatchAnalyzerTests
 
         Assert.Equal(8, Assert.Single(findings).Line);
     }
+
+    [Theory]
+    [InlineData("File.Delete(path);", "IOException", "RP0014")]
+    [InlineData("System.IO.File.Delete(path);", "System.IO.IOException", "RP0014")]
+    [InlineData("if (Directory.Exists(path)) Directory.Delete(path, true);", "UnauthorizedAccessException", "RP0014")]
+    // Anything else that can go wrong stays serious.
+    [InlineData("File.Delete(path);", "Exception", "RP0001")]
+    [InlineData("File.Delete(path); Save();", "IOException", "RP0001")]
+    [InlineData("File.WriteAllText(path, \"\");", "IOException", "RP0001")]
+    [InlineData("orders.Delete(path);", "IOException", "RP0001")]
+    [InlineData("", "IOException", "RP0001")]
+    public async Task Only_deleting_a_file_is_less_serious(string tryCode, string caught, string ruleId)
+    {
+        var findings = await AnalyzeAsync(
+            "class Demo",
+            "{",
+            "    void Run(string path)",
+            "    {",
+            $"        try {{ {tryCode} }}",
+            $"        catch ({caught}) {{ }}",
+            "    }",
+            "}");
+
+        Assert.Equal(ruleId, Assert.Single(findings).RuleId);
+    }
 }

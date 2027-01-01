@@ -73,7 +73,7 @@ public sealed class RoslynReviewer(
     public static readonly IReadOnlySet<string> DefaultRuleIds =
         new HashSet<string>(NetAnalyzerRules.RuleIds)
         {
-            EmptyCatchAnalyzer.RuleId, AsyncVoidAnalyzer.RuleId, HardcodedSecretAnalyzer.RuleId,
+            EmptyCatchAnalyzer.RuleId, EmptyCatchAnalyzer.FileDeleteRuleId, AsyncVoidAnalyzer.RuleId, HardcodedSecretAnalyzer.RuleId,
         }
         .Union(CompilerRules.RuleIds)
         .Union(CustomRules.All.Select(rule => rule.RuleId))

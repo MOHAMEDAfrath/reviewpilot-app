@@ -14,6 +14,7 @@ public static class RuleFixes
     {
         // Only the developer knows what should happen, or which value was meant.
         EmptyCatchAnalyzer.RuleId, // log it, rethrow it or handle it?
+        EmptyCatchAnalyzer.FileDeleteRuleId, // does it matter that the file is still there?
         HardcodedSecretAnalyzer.RuleId, // where should the secret be stored?
         CertificateCheckAnalyzer.Id, // which certificates are fine?
         "CA5390", // where should the key be stored?

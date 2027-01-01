@@ -14,6 +14,7 @@ public static class RuleDocs
     private static readonly IReadOnlyDictionary<string, string> Pages = new Dictionary<string, string>
     {
         [EmptyCatchAnalyzer.RuleId] = Learn + "standard/exceptions/best-practices-for-exceptions",
+        [EmptyCatchAnalyzer.FileDeleteRuleId] = Learn + "standard/exceptions/best-practices-for-exceptions",
         [AsyncVoidAnalyzer.RuleId] = Learn + "csharp/asynchronous-programming/async-return-types",
         [HardcodedSecretAnalyzer.RuleId] = "https://learn.microsoft.com/aspnet/core/security/app-secrets",
         [UnawaitedCallAnalyzer.Id] = CompilerMessages + "async-await-errors",

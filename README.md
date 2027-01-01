@@ -55,13 +55,13 @@ project whose pull requests have bugs in them on purpose.
 
 ## What it looks for
 
-There are 92 rules: 68 that come with .NET (CA), 11 compiler warnings (CS) and 13 custom ones (RP).
+There are 93 rules: 68 that come with .NET (CA), 11 compiler warnings (CS) and 14 custom ones (RP).
 They cover things like SQL injection, passwords left in the code, swallowed exceptions, missing
 `await`s and objects that are never disposed. The severity of each rule is set in the code, so the
 same problem always gets the same level.
 
 <details>
-<summary>See all 92 rules</summary>
+<summary>See all 93 rules</summary>
 
 | Severity | Finds | Rules |
 |---|---|---|
@@ -84,6 +84,7 @@ same problem always gets the same level.
 | Medium | code that does nothing or not what it says | CA1069, CA1806, CA1851, CA2002, CA2214, CA2244, CA2245, CA2246, CA2264, CA2265, CS0162, CS0659, CS1717, CS8509 |
 | Medium | logging templates that don't match their values | CA2017, CA2023 |
 | Low | slow or unnecessary work, such as `Count() > 0` | CA1827, CA1828, CA1829, CA1841, CA1853, CA1854, CA1864, CA1868, CA1869, CA1871, CA2028 |
+| Low | ignored errors while deleting a file | RP0014 |
 | Low | unclear exceptions and logging | CA2201, CA2208, CA2254 |
 
 </details>

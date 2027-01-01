@@ -149,4 +149,20 @@ public class FalseAlarmsTests
             static async Task<string> TryAsync(Func<Task<string>> load) => await load();
             """));
     }
+
+    [Theory]
+    [InlineData("var app = WebApplication.Create(); await Task.Delay(1); app.Run();", false)]
+    [InlineData("var host = Host.CreateDefaultBuilder().Build(); await Task.Delay(1); host.Run();", false)]
+    [InlineData("class P { static async Task Main() { var app = WebApplication.Create(); await Task.Delay(1); app.Run(); } }", false)]
+    // Other code may be waiting for these threads.
+    [InlineData("class P { async Task StartAsync(WebApplication app) { await Task.Delay(1); app.Run(); } }", true)]
+    [InlineData("var app = WebApplication.Create(); Func<Task> start = async () => { await Task.Delay(1); app.Run(); }; await start();", true)]
+    [InlineData("await Task.Delay(1); File.ReadAllText(\"a.txt\");", true)]
+    public async Task Running_the_app_may_block_only_in_the_start_code(string code, bool reported)
+    {
+        var findings = await RoslynReviewer.CreateDefault(NullLogger<RoslynReviewer>.Instance)
+            .AnalyzeAsync([new SourceFile("Program.cs", code, new HashSet<int> { 1 })]);
+
+        Assert.Equal(reported, findings.Any(f => f.RuleId == "CA1849"));
+    }
 }

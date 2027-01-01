@@ -6,11 +6,16 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace ReviewPilot.Api.Analysis;
 
-/// <summary>RP0001: a catch block that silently swallows the exception.</summary>
+/// <summary>
+/// RP0001: a catch block that silently swallows the exception.
+/// RP0014: the same, but the try only deletes files. It has its own id because it is less serious,
+/// and the severity is fixed per rule.
+/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class EmptyCatchAnalyzer : DiagnosticAnalyzer
 {
     public const string RuleId = "RP0001";
+    public const string FileDeleteRuleId = "RP0014";
 
     private static readonly DiagnosticDescriptor Rule = new(
         RuleId,
@@ -20,7 +25,15 @@ public sealed class EmptyCatchAnalyzer : DiagnosticAnalyzer
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true);
 
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
+    private static readonly DiagnosticDescriptor FileDeleteRule = new(
+        FileDeleteRuleId,
+        title: "Ignored error while deleting a file",
+        messageFormat: "This empty catch block hides that a file or folder could not be deleted, so it may stay on the disk",
+        category: "Reliability",
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true);
+
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule, FileDeleteRule];
 
     public override void Initialize(AnalysisContext context)
     {
@@ -40,7 +53,8 @@ public sealed class EmptyCatchAnalyzer : DiagnosticAnalyzer
         if (isStatement) return;
         if (IsCancellation(catchClause.Declaration?.Type)) return;
         if (HasFallback(catchClause)) return;
-        context.ReportDiagnostic(Diagnostic.Create(Rule, catchClause.CatchKeyword.GetLocation()));
+        var rule = OnlyDeletesFiles(catchClause) ? FileDeleteRule : Rule;
+        context.ReportDiagnostic(Diagnostic.Create(rule, catchClause.CatchKeyword.GetLocation()));
     }
 
     /// <summary>
@@ -55,6 +69,28 @@ public sealed class EmptyCatchAnalyzer : DiagnosticAnalyzer
             Identifier.ValueText: "OperationCanceledException" or "TaskCanceledException"
         };
     }
+
+    /// <summary>try { File.Delete(path); } catch (IOException) { }, also with an "if" around the delete.</summary>
+    private static bool OnlyDeletesFiles(CatchClauseSyntax catchClause) =>
+        NameOf(catchClause.Declaration?.Type) is "IOException" or "UnauthorizedAccessException"
+            or "FileNotFoundException" or "DirectoryNotFoundException"
+        && catchClause.Parent is TryStatementSyntax tryStatement
+        && IsFileDelete(tryStatement.Block);
+
+    private static bool IsFileDelete(StatementSyntax statement) => statement switch
+    {
+        BlockSyntax block => block.Statements.Count > 0 && block.Statements.All(IsFileDelete),
+        IfStatementSyntax { Else: null } ifStatement => IsFileDelete(ifStatement.Statement),
+        // Only File and Directory: "orders.Delete(order)" can be anything.
+        ExpressionStatementSyntax
+        {
+            Expression: InvocationExpressionSyntax
+            {
+                Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Delete", Expression: var target }
+            }
+        } => NameOf(target) is "File" or "Directory",
+        _ => false
+    };
 
     /// <summary>
     /// The error is handled after the catch instead of inside it: the try returns a value when it works,
@@ -107,16 +143,16 @@ public sealed class EmptyCatchAnalyzer : DiagnosticAnalyzer
         _ => false
     };
 
-    /// <summary>Compares only the name, so it also works for "System.Exception" and unknown types.</summary>
-    private static bool IsSpecific(ExpressionSyntax type)
+    private static bool IsSpecific(ExpressionSyntax type) =>
+        NameOf(type) is not (null or "Exception" or "SystemException");
+
+    /// <summary>"Exception" for both "Exception" and "System.Exception". It also works for unknown types.</summary>
+    private static string? NameOf(ExpressionSyntax? type) => type switch
     {
-        var name = type switch
-        {
-            QualifiedNameSyntax qualified => qualified.Right,
-            MemberAccessExpressionSyntax member => member.Name,
-            AliasQualifiedNameSyntax alias => alias.Name,
-            _ => type
-        };
-        return name is SimpleNameSyntax { Identifier.ValueText: not ("Exception" or "SystemException") };
-    }
+        QualifiedNameSyntax qualified => qualified.Right.Identifier.ValueText,
+        MemberAccessExpressionSyntax member => member.Name.Identifier.ValueText,
+        AliasQualifiedNameSyntax alias => alias.Name.Identifier.ValueText,
+        SimpleNameSyntax name => name.Identifier.ValueText,
+        _ => null
+    };
 }

@@ -113,6 +113,7 @@ public static class RuleSeverity
         ["CA2201"] = Severity.Low,
         ["CA2208"] = Severity.Low,
         ["CA2254"] = Severity.Low,
+        [EmptyCatchAnalyzer.FileDeleteRuleId] = Severity.Low,
         ["CA1827"] = Severity.Low,
         ["CA1828"] = Severity.Low,
         ["CA1829"] = Severity.Low,

@@ -12,17 +12,30 @@ public static class FalseAlarms
 {
     public static bool Contains(Diagnostic diagnostic, Compilation compilation)
     {
-        if (diagnostic.Id is not ("CA2000" or "CA2025" or "CA2100") || diagnostic.Location.SourceTree is not { } tree)
+        if (diagnostic.Id is not ("CA1849" or "CA2000" or "CA2025" or "CA2100") || diagnostic.Location.SourceTree is not { } tree)
             return false;
 
         var node = tree.GetRoot().FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true);
         return diagnostic.Id switch
         {
+            "CA1849" => IsProgramStart(node, compilation.GetSemanticModel(tree)),
             "CA2000" => IsReturned(node) || IsClientFromFactory(node, compilation.GetSemanticModel(tree)),
             "CA2025" => IsAwaitedBeforeDispose(node),
             _ => IsSqlHelper(node, compilation.GetSemanticModel(tree)),
         };
     }
+
+    /// <summary>
+    /// CA1849: "app.Run();" in Program.cs. It is meant to block until the app stops, and nothing else waits for that thread.
+    /// </summary>
+    private static bool IsProgramStart(SyntaxNode node, SemanticModel model) =>
+        node is InvocationExpressionSyntax
+        && model.GetSymbolInfo(node).Symbol is IMethodSymbol { Name: "Run" } method
+        && method.ContainingType.ToDisplayString() is "Microsoft.AspNetCore.Builder.WebApplication"
+            or "Microsoft.Extensions.Hosting.HostingAbstractionsHostExtensions"
+        && node.Ancestors().FirstOrDefault(a => a is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax
+            or BaseMethodDeclarationSyntax or GlobalStatementSyntax)
+            is GlobalStatementSyntax or MethodDeclarationSyntax { Identifier.ValueText: "Main" };
 
     /// <summary>
     /// CA2000: the object itself is returned, so the caller has to dispose it. The rule knows this for
